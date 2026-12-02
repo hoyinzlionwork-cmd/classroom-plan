@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>教室平面圖</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+html{color-scheme:light dark}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: a slim tool bar on top, the plan as one large drafting sheet, the grouping notes beside it; units are centimetres, grid = 60 cm raised-floor tiles */
+:root{
+  --bg:#eef1f0; --surface:#ffffff; --floor:#e3e8e7; --grid:#cbd4d3; --ink:#1c2b2e; --muted:#5a6a6d;
+  --line:#8d9a9c; --accent:#0d6f6a; --table:#fbf9f1; --chair:#98a5a8; --glass:#a9d3de; --tv:#1c2b2e;
+  --wood:#8b4a3a; --on-wood:#ffffff; --sel:#d2432c; --group:#b4580a; --ok:#1d7a46; --warn:#a15c00;
+  --font:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11181a; --surface:#1a2427; --floor:#212c2f; --grid:#2f3d41; --ink:#e4ecec; --muted:#9aaaad;
+  --line:#6d7c80; --accent:#56c7be; --table:#d4cfbf; --chair:#6c7a7e; --glass:#3c7786; --tv:#060909;
+  --wood:#a8644f; --on-wood:#ffffff; --sel:#ff7b62; --group:#f0a04b; --ok:#5fd08f; --warn:#f0b354; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#11181a; --surface:#1a2427; --floor:#212c2f; --grid:#2f3d41; --ink:#e4ecec; --muted:#9aaaad;
+  --line:#6d7c80; --accent:#56c7be; --table:#d4cfbf; --chair:#6c7a7e; --glass:#3c7786; --tv:#060909;
+  --wood:#a8644f; --on-wood:#ffffff; --sel:#ff7b62; --group:#f0a04b; --ok:#5fd08f; --warn:#f0b354; color-scheme:dark }
+
+body{background:var(--bg);color:var(--ink);font-family:var(--font);
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:1700px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+h1{font-size:20px;font-weight:700;margin:0}
+h2{font-size:15px;font-weight:700;margin:0}
+.stat{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.stat b{color:var(--ink);font-weight:700}
+.sync{margin-left:auto;font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.sync[data-s="ok"]{color:var(--ok);border-color:var(--ok)}
+.sync[data-s="warn"]{color:var(--warn);border-color:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar .sep{width:1px;height:22px;background:var(--grid);margin:0 4px}
+button{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.insp{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--muted);min-height:34px}
+.insp label{display:flex;align-items:center;gap:6px}
+.insp input{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+#f-name{width:14em;max-width:100%} #f-w,#f-h{width:5.5em}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+@media (max-width:1000px){ .work{grid-template-columns:minmax(0,1fr)} }
+.stage{overflow-x:auto;background:var(--surface);border:1px solid var(--grid);border-radius:8px;min-width:0}
+svg{display:block;width:100%;min-width:900px;height:auto;user-select:none;-webkit-user-select:none}
+.groups{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:12px;min-width:0}
+.groups p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+#g-text{font:inherit;font-size:14px;line-height:1.7;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+  border-radius:6px;padding:8px 10px;min-height:420px;resize:vertical;width:100%;box-sizing:border-box}
+#g-state{font-size:12px;color:var(--muted);min-height:1.4em}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7;margin:0}
+
+.room{fill:var(--floor);stroke:var(--ink);stroke-width:10}
+.tiles{stroke:var(--grid);stroke-width:1.5;fill:none}
+.it{cursor:grab;touch-action:none}
+.ro .it{cursor:default}
+.it text{font-family:var(--font);font-size:24px;font-weight:500;fill:var(--ink);pointer-events:none}
+.it text.out{paint-order:stroke;stroke:var(--floor);stroke-width:7px;stroke-linejoin:round}
+.halo{fill:none;stroke:var(--sel);stroke-width:4;stroke-dasharray:12 8;pointer-events:none}
+.t-table rect.b{fill:var(--table);stroke:var(--line);stroke-width:2}
+.t-chair rect.b{fill:var(--chair)}
+.t-screen rect.b{fill:var(--surface);stroke:var(--ink);stroke-width:3}
+.t-tv rect.b{fill:var(--tv);stroke:var(--line);stroke-width:1.5}
+.t-hang rect.b,.t-proj rect.b{fill:var(--ink);fill-opacity:.1;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:9 6}
+.t-podium rect.b{fill:var(--wood)} .t-podium text{fill:var(--on-wood)}
+.t-pillar rect.b,.t-block rect.b{fill:var(--surface);stroke:var(--ink);stroke-width:4}
+.t-glass rect.b,.t-window rect.b{fill:var(--glass);stroke:var(--ink);stroke-width:1.5}
+.t-part rect.b{fill:var(--wood)}
+.t-door rect.b{fill:var(--accent)}
+.t-wall rect.b{fill:var(--ink)}
+.t-stack rect.b{fill:var(--chair);fill-opacity:.5;stroke:var(--ink);stroke-width:2;stroke-dasharray:5 5}
+.t-label rect.b{fill:var(--floor);fill-opacity:.01}
+.t-label text{font-weight:700;fill:var(--muted)}
+.t-group rect.b{fill:var(--group);fill-opacity:.1;stroke:var(--group);stroke-width:4;stroke-dasharray:16 8;pointer-events:none}
+.t-group rect.hit{fill:none;stroke:var(--group);stroke-opacity:.01;stroke-width:30;pointer-events:stroke}
+.t-group text{font-weight:700;font-size:28px;fill:var(--group);pointer-events:auto;paint-order:stroke;stroke:var(--floor);stroke-width:7px;stroke-linejoin:round}
+.scale line{stroke:var(--ink);stroke-width:3}
+.scale text,.empty{font-family:var(--font);font-size:22px;fill:var(--muted)}
+.empty{font-size:30px}
+</style>
+</head>
+<body>
+<script>(function textdbAdapter(ID, KEY_B64, SEED) {
+  const ENDPOINT = 'https://textdb.dev/api/data/' + ID;
+  const CACHE = 'classroom-plan-sync-cache-' + ID;
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  let keyP = null;
+  const key = () => keyP || (keyP = crypto.subtle.importKey('raw', fromB64(KEY_B64), 'AES-GCM', false, ['encrypt', 'decrypt']));
+  async function seal(obj) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await key(), enc.encode(JSON.stringify(obj))));
+    const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+    return 'v1.' + toB64(all);
+  }
+  async function unseal(text) {
+    if (!text.startsWith('v1.')) throw new Error('unexpected content');
+    const all = fromB64(text.slice(3));
+    const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: all.subarray(0, 12)}, await key(), all.subarray(12));
+    return JSON.parse(dec.decode(pt));
+  }
+
+  let view = null;                 // 最後一次確認過的整份資料 {items, gone, notes}
+  const pend = new Map();          // 還沒確認存到的變更：id -> {v: 內容或 null（刪除）, m}
+  let pendNotes = null, maxM = 0, ready = false, running = false, timer = 0, lastAct = Date.now();
+  const wait = [], itemSubs = [], noteSubs = [];
+  const stamp = () => (maxM = Math.max(Date.now(), maxM + 1));
+
+  function normalize(d) {
+    const doc = {v: 1, items: (d && d.items) || {}, gone: (d && d.gone) || {}, notes: (d && d.notes) || null};
+    for (const id in doc.items) maxM = Math.max(maxM, doc.items[id].m || 0);
+    for (const id in doc.gone) maxM = Math.max(maxM, doc.gone[id] || 0);
+    if (doc.notes) maxM = Math.max(maxM, doc.notes.m || 0);
+    return doc;
+  }
+  function seedDoc() {
+    const items = {};
+    SEED.forEach(d => { const {id, ...rest} = d; items[id] = {...rest, m: 1}; });
+    return normalize({items});
+  }
+  // 讀回最新的一份後，看每筆待存的變更：已經在裡面就放下；別人更晚改過就讓給對方；否則留著再寫
+  function reconcile(remote) {
+    for (const [id, p] of pend) {
+      const r = remote.items[id], g = remote.gone[id] || 0;
+      if (p.v === null) { if (!r || (r.m || 0) > p.m) pend.delete(id); }
+      else if ((r && (r.m || 0) >= p.m) || g > p.m) pend.delete(id);
+    }
+    if (pendNotes && remote.notes && (remote.notes.m || 0) >= pendNotes.m) pendNotes = null;
+  }
+  function withPending(base) {
+    const doc = {v: 1, items: {...base.items}, gone: {...base.gone}, notes: base.notes};
+    for (const [id, p] of pend) {
+      if (p.v === null) { delete doc.items[id]; doc.gone[id] = p.m; }
+      else { doc.items[id] = {...p.v, m: p.m}; delete doc.gone[id]; }
+    }
+    if (pendNotes) doc.notes = pendNotes;
+    return doc;
+  }
+  function emit() {
+    if (!ready) return;
+    const doc = withPending(view), meta = {fromCache: false, hasPendingWrites: false};
+    const docs = Object.keys(doc.items).sort().map(id => { const d = doc.items[id]; return {id, exists: true, data: () => d, metadata: meta}; });
+    const snap = {docs, size: docs.length, empty: !docs.length, metadata: meta};
+    itemSubs.forEach(f => f(snap));
+    const n = doc.notes;
+    noteSubs.forEach(f => f({id: 'groups', exists: !!n, data: () => n || undefined, metadata: meta}));
+  }
+
+  async function getText() {
+    const r = await fetch(ENDPOINT, {cache: 'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }
+  async function putText(text) {
+    const r = await fetch(ENDPOINT, {method: 'POST', headers: {'content-type': 'text/plain'}, body: text});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  }
+
+  async function cycle() {
+    if (running) return;
+    running = true; clearTimeout(timer);
+    const waiters = wait.splice(0);
+    let ok = false;
+    try {
+      const text = await getText();
+      let remote, mustWrite = false;
+      if (text === '') {
+        // 遠端是空的：第一次使用，或資料不見了。先用這台瀏覽器留的備份，沒有才用起始配置
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(CACHE)); } catch (e) {}
+        remote = saved && saved.items ? normalize(saved) : seedDoc();
+        mustWrite = true;
+      } else remote = normalize(await unseal(text));
+      reconcile(remote);
+      if (mustWrite || pend.size || pendNotes) {
+        const doc = withPending(remote);
+        const old = Date.now() - 86400000;
+        for (const id in doc.gone) if (doc.gone[id] < old) delete doc.gone[id];
+        await putText(await seal(doc));
+      }
+      view = remote; ready = true; ok = true;
+      try { localStorage.setItem(CACHE, JSON.stringify(withPending(view))); } catch (e) {}
+      emit();
+    } catch (e) { /* 連不上或讀不懂：什麼都不寫，等下一輪再試 */ }
+    running = false;
+    if (ok) waiters.forEach(f => f()); else wait.unshift(...waiters);
+    const busy = wait.length || pend.size || pendNotes;
+    kick(!ok ? 5000 : busy ? 300 : document.hidden ? 30000 : Date.now() - lastAct > 300000 ? 15000 : 4000);
+  }
+  function kick(ms) { clearTimeout(timer); timer = setTimeout(cycle, ms); }
+  function saved() { lastAct = Date.now(); emit(); return new Promise(done => { wait.push(done); if (!running) kick(150); }); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !running) kick(0); });
+
+  let started = false;
+  const start = () => { if (!started) { started = true; kick(0); } };
+  const db = {
+    collection: () => ({
+      doc: id => ({
+        set: v => { pend.set(id, {v, m: stamp()}); return saved(); },
+        delete: () => { pend.set(id, {v: null, m: stamp()}); return saved(); }
+      }),
+      onSnapshot: next => { itemSubs.push(next); start(); emit(); return () => {}; }
+    }),
+    doc: () => ({
+      set: v => { pendNotes = {...v, m: stamp()}; return saved(); },
+      onSnapshot: next => { noteSubs.push(next); start(); emit(); return () => {}; }
+    })
+  };
+  window.claude = {use: async name => (name === 'db' ? db : null)};
+})("c15d1e85-340f-4bc1-9ba9-35d73f4dfbd4","JjoDo27PUtmjQRyGRI7mBNBG0UDDJsgmqhqow/5dHvQ=",[{"id":"s001","t":"glass","x":0,"y":-7,"w":1100,"txt":"霧面玻璃牆"},{"id":"s002","t":"door","x":1120,"y":-7,"txt":"出口門"},{"id":"s003","t":"part","x":-7,"y":60,"h":850,"txt":"矮隔屏（外側走道通往辦公區）"},{"id":"s004","t":"door","x":1993,"y":330,"w":14,"h":110,"txt":"門","lp":-1},{"id":"s005","t":"window","x":1993,"y":480,"w":14,"h":720,"txt":"落地窗","lp":-1},{"id":"s006","t":"window","x":300,"y":1193,"w":1700,"txt":"落地窗","lp":-1},{"id":"s007","t":"podium","x":110,"y":50},{"id":"s008","t":"screen","x":260,"y":60,"txt":"投影幕 1"},{"id":"s009","t":"screen","x":890,"y":50,"txt":"投影幕 2"},{"id":"s010","t":"screen","x":1380,"y":60,"txt":"投影幕 3"},{"id":"s011","t":"tv","x":1680,"y":75,"txt":"電視（推車）"},{"id":"s012","t":"tv","x":1950,"y":160,"w":16,"h":145,"txt":"電視","lp":-1},{"id":"s013","t":"table","x":80,"y":180},{"id":"s014","t":"chair","x":88,"y":248},{"id":"s015","t":"chair","x":148,"y":248},{"id":"s016","t":"chair","x":208,"y":248},{"id":"s017","t":"table","x":260,"y":180},{"id":"s018","t":"chair","x":268,"y":248},{"id":"s019","t":"chair","x":328,"y":248},{"id":"s020","t":"chair","x":388,"y":248},{"id":"s021","t":"table","x":80,"y":340},{"id":"s022","t":"chair","x":88,"y":408},{"id":"s023","t":"chair","x":148,"y":408},{"id":"s024","t":"chair","x":208,"y":408},{"id":"s025","t":"table","x":260,"y":340},{"id":"s026","t":"chair","x":268,"y":408},{"id":"s027","t":"chair","x":328,"y":408},{"id":"s028","t":"chair","x":388,"y":408},{"id":"s029","t":"table","x":80,"y":500},{"id":"s030","t":"chair","x":88,"y":568},{"id":"s031","t":"chair","x":148,"y":568},{"id":"s032","t":"chair","x":208,"y":568},{"id":"s033","t":"table","x":260,"y":500},{"id":"s034","t":"chair","x":268,"y":568},{"id":"s035","t":"chair","x":328,"y":568},{"id":"s036","t":"chair","x":388,"y":568},{"id":"s037","t":"table","x":80,"y":660},{"id":"s038","t":"chair","x":88,"y":728},{"id":"s039","t":"chair","x":148,"y":728},{"id":"s040","t":"chair","x":208,"y":728},{"id":"s041","t":"table","x":260,"y":660},{"id":"s042","t":"chair","x":268,"y":728},{"id":"s043","t":"chair","x":328,"y":728},{"id":"s044","t":"chair","x":388,"y":728},{"id":"s045","t":"table","x":80,"y":820},{"id":"s046","t":"chair","x":88,"y":888},{"id":"s047","t":"chair","x":148,"y":888},{"id":"s048","t":"chair","x":208,"y":888},{"id":"s049","t":"table","x":260,"y":820},{"id":"s050","t":"chair","x":268,"y":888},{"id":"s051","t":"chair","x":328,"y":888},{"id":"s052","t":"chair","x":388,"y":888},{"id":"s053","t":"table","x":740,"y":180},{"id":"s054","t":"chair","x":748,"y":248},{"id":"s055","t":"chair","x":808,"y":248},{"id":"s056","t":"chair","x":868,"y":248},{"id":"s057","t":"table","x":920,"y":180},{"id":"s058","t":"chair","x":928,"y":248},{"id":"s059","t":"chair","x":988,"y":248},{"id":"s060","t":"chair","x":1048,"y":248},{"id":"s061","t":"table","x":1100,"y":180},{"id":"s062","t":"chair","x":1108,"y":248},{"id":"s063","t":"chair","x":1168,"y":248},{"id":"s064","t":"chair","x":1228,"y":248},{"id":"s065","t":"table","x":740,"y":340},{"id":"s066","t":"chair","x":748,"y":408},{"id":"s067","t":"chair","x":808,"y":408},{"id":"s068","t":"chair","x":868,"y":408},{"id":"s069","t":"table","x":920,"y":340},{"id":"s070","t":"chair","x":928,"y":408},{"id":"s071","t":"chair","x":988,"y":408},{"id":"s072","t":"chair","x":1048,"y":408},{"id":"s073","t":"table","x":1100,"y":340},{"id":"s074","t":"chair","x":1108,"y":408},{"id":"s075","t":"chair","x":1168,"y":408},{"id":"s076","t":"chair","x":1228,"y":408},{"id":"s077","t":"table","x":740,"y":500},{"id":"s078","t":"chair","x":748,"y":568},{"id":"s079","t":"chair","x":808,"y":568},{"id":"s080","t":"chair","x":868,"y":568},{"id":"s081","t":"table","x":920,"y":500},{"id":"s082","t":"chair","x":928,"y":568},{"id":"s083","t":"chair","x":988,"y":568},{"id":"s084","t":"chair","x":1048,"y":568},{"id":"s085","t":"table","x":1100,"y":500},{"id":"s086","t":"chair","x":1108,"y":568},{"id":"s087","t":"chair","x":1168,"y":568},{"id":"s088","t":"chair","x":1228,"y":568},{"id":"s089","t":"table","x":740,"y":660},{"id":"s090","t":"chair","x":748,"y":728},{"id":"s091","t":"chair","x":808,"y":728},{"id":"s092","t":"chair","x":868,"y":728},{"id":"s093","t":"table","x":920,"y":660},{"id":"s094","t":"chair","x":928,"y":728},{"id":"s095","t":"chair","x":988,"y":728},{"id":"s096","t":"chair","x":1048,"y":728},{"id":"s097","t":"table","x":1100,"y":660},{"id":"s098","t":"chair","x":1108,"y":728},{"id":"s099","t":"chair","x":1168,"y":728},{"id":"s100","t":"chair","x":1228,"y":728},{"id":"s101","t":"table","x":1580,"y":180},{"id":"s102","t":"chair","x":1588,"y":248},{"id":"s103","t":"chair","x":1648,"y":248},{"id":"s104","t":"chair","x":1708,"y":248},{"id":"s105","t":"table","x":1760,"y":180},{"id":"s106","t":"chair","x":1768,"y":248},{"id":"s107","t":"chair","x":1828,"y":248},{"id":"s108","t":"chair","x":1888,"y":248},{"id":"s109","t":"table","x":1580,"y":340},{"id":"s110","t":"chair","x":1588,"y":408},{"id":"s111","t":"chair","x":1648,"y":408},{"id":"s112","t":"chair","x":1708,"y":408},{"id":"s113","t":"table","x":1760,"y":340},{"id":"s114","t":"chair","x":1768,"y":408},{"id":"s115","t":"chair","x":1828,"y":408},{"id":"s116","t":"chair","x":1888,"y":408},{"id":"s117","t":"table","x":1580,"y":500},{"id":"s118","t":"chair","x":1588,"y":568},{"id":"s119","t":"chair","x":1648,"y":568},{"id":"s120","t":"chair","x":1708,"y":568},{"id":"s121","t":"table","x":1760,"y":500},{"id":"s122","t":"chair","x":1768,"y":568},{"id":"s123","t":"chair","x":1828,"y":568},{"id":"s124","t":"chair","x":1888,"y":568},{"id":"s125","t":"table","x":1580,"y":660},{"id":"s126","t":"chair","x":1588,"y":728},{"id":"s127","t":"chair","x":1648,"y":728},{"id":"s128","t":"chair","x":1708,"y":728},{"id":"s129","t":"table","x":1760,"y":660},{"id":"s130","t":"chair","x":1768,"y":728},{"id":"s131","t":"chair","x":1828,"y":728},{"id":"s132","t":"chair","x":1888,"y":728},{"id":"s133","t":"pillar","x":940,"y":990,"txt":"柱②"},{"id":"s134","t":"table","x":1080,"y":975},{"id":"s135","t":"chair","x":1088,"y":1043},{"id":"s136","t":"chair","x":1148,"y":1043},{"id":"s137","t":"chair","x":1208,"y":1043},{"id":"s138","t":"block","x":1300,"y":960,"txt":"隔間收納牆"},{"id":"s139","t":"stack","x":1820,"y":1090},{"id":"s140","t":"label","x":420,"y":1040,"w":300,"txt":"後方空地"},{"id":"s141","t":"hang","x":440,"y":760},{"id":"s142","t":"hang","x":1400,"y":810,"txt":"吊掛電視＋攝影機","lp":-1}]);</script>
+
+<div class="app">
+  <div class="head">
+    <h1>教室平面圖</h1>
+    <span class="stat">座位 <b id="seats">0</b> 席・桌子 <b id="tables">0</b> 張・每格 60 cm</span>
+    <span class="sync" id="sync" data-s="">連線中…</span>
+  </div>
+
+  <div class="bar" role="toolbar" aria-label="新增與編輯">
+    <button data-add="group" disabled>＋分組框</button>
+    <button data-add="row" disabled>＋一排桌椅</button>
+    <button data-add="table" disabled>＋桌子</button>
+    <button data-add="chair" disabled>＋椅子</button>
+    <button data-add="screen" disabled>＋投影幕</button>
+    <button data-add="tv" disabled>＋電視</button>
+    <button data-add="pillar" disabled>＋柱子</button>
+    <button data-add="wall" disabled>＋牆</button>
+    <button data-add="label" disabled>＋文字</button>
+    <span class="sep"></span>
+    <button id="b-dup" disabled>複製</button>
+    <button id="b-rot" disabled>旋轉 90°</button>
+    <button id="b-del" disabled>刪除</button>
+    <span class="sep"></span>
+    <button id="b-undo" disabled>復原</button>
+  </div>
+
+  <div class="insp" id="insp">
+    <span id="insp-hint">點一下物件就能拖拉；選取後可以在這裡改名稱和尺寸。</span>
+    <label hidden id="l-name">名稱 <input id="f-name" type="text" maxlength="60" autocomplete="off"></label>
+    <label hidden id="l-w">寬 <input id="f-w" type="number" min="10" step="10"> cm</label>
+    <label hidden id="l-h">深 <input id="f-h" type="number" min="10" step="10"> cm</label>
+  </div>
+
+  <div class="work">
+    <div class="stage">
+      <svg id="plan" viewBox="-60 -60 2120 1350" role="img" aria-label="教室平面圖，可拖拉物件">
+        <defs>
+          <pattern id="tile" width="60" height="60" patternUnits="userSpaceOnUse">
+            <path class="tiles" d="M60 0H0V60"/>
+          </pattern>
+        </defs>
+        <rect class="room" x="0" y="0" width="2000" height="1200"/>
+        <rect x="0" y="0" width="2000" height="1200" fill="url(#tile)" pointer-events="none"/>
+        <g id="items"></g>
+        <text class="empty" id="empty" x="1000" y="600" text-anchor="middle" pointer-events="none">正在讀取共用的配置…</text>
+        <g class="scale" pointer-events="none">
+          <line x1="0" y1="1250" x2="500" y2="1250"/>
+          <line x1="0" y1="1240" x2="0" y2="1260"/><line x1="100" y1="1243" x2="100" y2="1257"/>
+          <line x1="200" y1="1243" x2="200" y2="1257"/><line x1="300" y1="1243" x2="300" y2="1257"/>
+          <line x1="400" y1="1243" x2="400" y2="1257"/><line x1="500" y1="1240" x2="500" y2="1260"/>
+          <text x="515" y="1258">5 公尺</text>
+        </g>
+      </svg>
+    </div>
+
+    <section class="groups" aria-labelledby="g-title">
+      <h2 id="g-title">分組</h2>
+      <p id="g-help">把每一組的名單寫在這裡，所有人看到的是同一份。也可以按「＋分組框」，在圖上把一組的桌子框起來；要移動分組框，抓它的外框或名稱。</p>
+      <textarea id="g-text" maxlength="5000" placeholder="第 1 組：&#10;第 2 組：&#10;第 3 組：" readonly></textarea>
+      <span id="g-state"></span>
+    </section>
+  </div>
+
+  <p class="note">
+    操作：拖拉移動（自動對齊 10 cm）・方向鍵微調，按住 Shift 一次移一格・R 旋轉・Ctrl+D 複製・Delete 刪除・Ctrl+Z 復原自己的上一步。<br>
+    <span id="note-sync">所有人的變更會在幾秒內同步；兩個人同時動同一個物件時，以後存的為準。</span>資料放在免費的公開儲存服務上，不保證永久保存，重要的版本請自己截圖留存。虛線是天花板上的吊掛電視。牆面和門窗位置是依現場照片估的，沒有實際丈量。
+  </p>
+</div>
+
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const svg = $('plan'), layer = $('items');
+
+const T = {
+  table:{w:180,h:60}, chair:{w:44,h:44}, screen:{w:210,h:14,txt:'投影幕'}, tv:{w:145,h:16,txt:'電視'},
+  hang:{w:100,h:30,txt:'吊掛電視'}, proj:{w:40,h:40}, podium:{w:70,h:50,txt:'講台'},
+  pillar:{w:80,h:80,txt:'柱'}, block:{w:200,h:70,txt:'隔間牆'}, wall:{w:300,h:14}, glass:{w:300,h:14},
+  window:{w:300,h:14}, part:{w:14,h:300}, door:{w:140,h:14,txt:'門'}, stack:{w:120,h:60,txt:'折疊椅'},
+  label:{w:240,h:40,txt:'文字'}, group:{w:420,h:260,txt:'第 1 組'}
+};
+const RX = {table:5, chair:9, podium:4, stack:6, group:10};
+// 繪製順序：分組框在最上層；它只有外框和名稱抓得到，框內的桌椅照樣能點
+const RANK = {group:8, glass:1, window:1, part:1, wall:1, door:1, block:2, pillar:2, podium:3, screen:3, tv:3, stack:3,
+              table:4, chair:5, proj:6, hang:6, label:7};
+const MAX_ITEMS = 600;
+
+let items = new Map(), sel = null, undo = [], nudge = 0;
+let col = null, notesRef = null;         // 共用資料的參照；null 表示這次開啟沒有共用資料
+let canWrite = false, loaded = false, dead = false;
+let local = false;                       // 單機版：存成檔案自己開的時候，資料只放在這個瀏覽器
+const LKEY = 'classroom-plan-file-v1';
+
+const newId = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const num = (v, def, min, max) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def; };
+// 共用資料是別人寫的：只取認得的欄位，數字夾在合理範圍內
+function clean(id, d) {
+  if (!d || typeof d.t !== 'string' || !Object.prototype.hasOwnProperty.call(T, d.t)) return null;
+  const k = T[d.t];
+  return {id, t: d.t, x: num(d.x, 0, -300, 2300), y: num(d.y, 0, -300, 1500), w: num(d.w, k.w, 10, 2400), h: num(d.h, k.h, 10, 2400),
+          r: num(d.r, 0, 0, 359), txt: typeof d.txt === 'string' ? d.txt.slice(0, 60) : (k.txt || ''), lp: d.lp === -1 ? -1 : 0};
+}
+const body = it => ({t: it.t, x: it.x, y: it.y, w: it.w, h: it.h, r: it.r, txt: it.txt, lp: it.lp});
+const make = (t, x, y, o = {}) => ({id: newId(), t, x, y, w: T[t].w, h: T[t].h, r: 0, txt: T[t].txt || '', lp: 0, ...o});
+function row(x, y, n = 2) {
+  const a = [];
+  for (let i = 0; i < n; i++) {
+    a.push(make('table', x + i * 180, y));
+    for (let j = 0; j < 3; j++) a.push(make('chair', x + i * 180 + 8 + j * 60, y + 68));
+  }
+  return a;
+}
+
+const el = (name, attrs = {}) => {
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+};
+const cur = () => items.get(sel);
+const snap = v => Math.round(v / 10) * 10;
+const place = (g, it) => g.setAttribute('transform', `translate(${it.x} ${it.y}) rotate(${it.r} ${it.w / 2} ${it.h / 2})`);
+
+function draw(it) {
+  const g = el('g', {'class': 'it t-' + it.t, 'data-id': it.id});
+  place(g, it);
+  g.append(el('rect', {'class': 'b', width: it.w, height: it.h, rx: RX[it.t] || 0}));
+  if (it.t === 'group') g.append(el('rect', {'class': 'hit', width: it.w, height: it.h, rx: RX.group}));
+  if (it.txt) {
+    let x = it.w / 2, y = it.h / 2, rot = 0, out = false, anchor = 'middle';
+    if (it.t === 'group') { x = 16; y = 26; anchor = 'start'; }
+    else if (it.t !== 'label') {
+      const thinV = it.w < 34 && it.h > it.w, wide = it.txt.length * 24 > it.w - 8;
+      if (thinV) { x = it.lp < 0 ? -20 : it.w + 20; rot = 90; out = true; }
+      else if (it.h < 34 || wide) { y = it.lp < 0 ? -20 : it.h + 22; out = true; }
+    }
+    const t = el('text', {x, y, 'text-anchor': anchor, 'dominant-baseline': 'central'});
+    if (out) t.setAttribute('class', 'out');
+    if (rot) t.setAttribute('transform', `rotate(${rot} ${x} ${y})`);
+    t.textContent = it.txt;
+    g.append(t);
+  }
+  if (it.id === sel) g.append(el('rect', {'class': 'halo', x: -9, y: -9, width: it.w + 18, height: it.h + 18, rx: 6}));
+  return g;
+}
+
+function renderPlan() {
+  const list = [...items.values()].sort((a, b) => (RANK[a.t] - RANK[b.t]) || (a.id < b.id ? -1 : 1));
+  layer.replaceChildren(...list.map(draw));
+  $('seats').textContent = list.filter(i => i.t === 'chair').length;
+  $('tables').textContent = list.filter(i => i.t === 'table').length;
+  const e = $('empty');
+  e.hidden = list.length > 0;
+  if (!list.length) e.textContent = local ? '目前沒有任何物件，用上方的按鈕新增' : !col ? '登入 Claude 後才會顯示共用的配置' : !loaded ? '正在讀取共用的配置…'
+    : canWrite ? '目前沒有任何物件，用上方的按鈕新增' : '目前沒有任何物件';
+  e.style.display = list.length ? 'none' : '';
+}
+
+function syncInsp() {
+  const c = cur(), on = !!c && canWrite;
+  $('insp-hint').hidden = on;
+  $('insp-hint').textContent = canWrite ? '點一下物件就能拖拉；選取後可以在這裡改名稱和尺寸。'
+    : col ? '你目前是唯讀，只能看，不能更動。' : '';
+  for (const id of ['l-name', 'l-w', 'l-h']) $(id).hidden = !on;
+  for (const id of ['b-dup', 'b-rot', 'b-del']) $(id).disabled = !on;
+  $('b-undo').disabled = !canWrite || !undo.length;
+  document.querySelectorAll('[data-add]').forEach(b => { b.disabled = !canWrite; });
+  svg.classList.toggle('ro', !canWrite);
+  if (on) {
+    const a = document.activeElement;
+    if (a !== $('f-name')) $('f-name').value = c.txt;
+    if (a !== $('f-w')) $('f-w').value = c.w;
+    if (a !== $('f-h')) $('f-h').value = c.h;
+  }
+}
+
+function setSync(s, text) { const n = $('sync'); n.dataset.s = s; n.textContent = text; }
+
+// ---- 寫入共用資料：每個物件一份文件，同一份文件一次只送一筆，最多同時 4 筆 ----
+const want = new Map(), queued = new Set(), queue = [];
+let active = 0, failed = false;
+function push(changes) {
+  if (!col || !canWrite) return;
+  for (const c of changes) {
+    want.set(c.id, c.after ? body(c.after) : null);
+    if (!queued.has(c.id)) { queued.add(c.id); queue.push(c.id); }
+  }
+  drain();
+}
+function drain() {
+  while (active < 4 && queue.length) {
+    const id = queue.shift();
+    active++;
+    send(id).finally(() => { active--; drain(); showSaved(); });
+  }
+  showSaved();
+}
+async function send(id) {
+  while (want.has(id)) {
+    const v = want.get(id);
+    want.delete(id);
+    let tries = 0;
+    for (;;) {
+      try { if (v) await col.doc(id).set(v); else await col.doc(id).delete(); break; }
+      catch (e) {
+        const code = e && e.code;
+        if (code === 'unavailable' && tries++ < 1) { await new Promise(r => setTimeout(r, 400 + Math.random() * 600)); continue; }
+        if (code === 'invalid_argument' || code === 'revoked' || code === 'not_granted') lockReadOnly();
+        else failed = true;
+        break;
+      }
+    }
+  }
+  queued.delete(id);
+}
+function showSaved() {
+  if (dead || !col || !loaded) return;
+  if (!canWrite) setSync('', '唯讀');
+  else if (failed) setSync('warn', '有變更沒存到，請再試一次');
+  else if (queued.size) setSync('', '儲存中…');
+  else setSync('ok', '已同步');
+}
+function lockReadOnly() {
+  canWrite = false; want.clear(); queue.length = 0; undo = [];
+  $('g-text').readOnly = true;
+  syncInsp(); showSaved();
+}
+
+// 每一步操作都記成「哪個物件、之前、之後」，復原就是倒過來做
+function commit(changes, record = true) {
+  failed = false;
+  for (const c of changes) { if (c.after) items.set(c.id, c.after); else items.delete(c.id); }
+  if (record) { undo.push(changes); if (undo.length > 50) undo.shift(); }
+  if (sel && !items.has(sel)) sel = null;
+  renderPlan(); syncInsp();
+  push(changes);
+  if (local) saveLocal();
+}
+function saveLocal() {
+  try { localStorage.setItem(LKEY, JSON.stringify({items: [...items.values()], text: $('g-text').value})); } catch (e) {}
+}
+function startLocal(seed) {
+  local = true; canWrite = true; loaded = true;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LKEY)); } catch (e) {}
+  const src = saved && Array.isArray(saved.items) ? saved.items : seed;
+  src.forEach((d, i) => { const it = clean(d && typeof d.id === 'string' ? d.id : 's' + i, d); if (it) items.set(it.id, it); });
+  const box = $('g-text');
+  if (saved && typeof saved.text === 'string') box.value = saved.text.slice(0, 5000);
+  box.readOnly = false;
+  $('g-help').textContent = '把每一組的名單寫在這裡。也可以按「＋分組框」，在圖上把一組的桌子框起來；要移動分組框，抓它的外框或名稱。';
+  $('note-sync').textContent = '這是單機版：變更只存在這個瀏覽器，不會同步給別人。';
+  setSync('', '單機版：只存在這個瀏覽器');
+  renderPlan(); syncInsp();
+}
+function select(id) { sel = id; renderPlan(); syncInsp(); }
+
+function add(t) {
+  if (!canWrite || items.size >= MAX_ITEMS) return;
+  const x = 200 + nudge, y = 960 + nudge; nudge = (nudge + 20) % 100;
+  let made;
+  if (t === 'row') made = row(x, y);
+  else if (t === 'group') {
+    const n = [...items.values()].filter(i => i.t === 'group').length + 1;
+    made = [make('group', x, y - 200, {txt: '第 ' + n + ' 組'})];
+  } else made = [make(t, x, y)];
+  sel = made[0].id;
+  commit(made.map(it => ({id: it.id, before: null, after: it})));
+}
+function edit(fn) {
+  const c = cur(); if (!c || !canWrite) return;
+  const after = {...c}; fn(after);
+  commit([{id: c.id, before: c, after}]);
+}
+const rotate = () => edit(a => { a.r = (a.r + 90) % 360; });
+function remove() { const c = cur(); if (c && canWrite) commit([{id: c.id, before: c, after: null}]); }
+function duplicate() {
+  const c = cur(); if (!c || !canWrite || items.size >= MAX_ITEMS) return;
+  const n = {...c, id: newId(), x: c.x + 30, y: c.y + 30};
+  sel = n.id;
+  commit([{id: n.id, before: null, after: n}]);
+}
+function undoLast() {
+  if (!canWrite || !undo.length) return;
+  commit(undo.pop().map(c => ({id: c.id, before: c.after, after: c.before})), false);
+}
+
+// ---- 拖拉 ----
+const pt = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+let drag = null;
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-id]');
+  if (!g) { if (sel !== null) select(null); return; }
+  const it = items.get(g.dataset.id);
+  if (!it) return;
+  if (sel !== it.id) select(it.id);
+  if (!canWrite) return;
+  const p = pt(e);
+  drag = {it, dx: p.x - it.x, dy: p.y - it.y, before: {...it}, moved: false};
+  try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = pt(e), nx = snap(p.x - drag.dx), ny = snap(p.y - drag.dy), it = drag.it;
+  if (nx === it.x && ny === it.y) return;
+  drag.moved = true; it.x = nx; it.y = ny;
+  const g = layer.querySelector('[data-id="' + CSS.escape(it.id) + '"]');
+  if (g) place(g, it);
+});
+function endDrag() {
+  const d = drag; drag = null;
+  if (d && d.moved && items.has(d.it.id)) commit([{id: d.it.id, before: d.before, after: {...d.it}}]);
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+
+// ---- 工具列、名稱與尺寸 ----
+document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => add(b.dataset.add)));
+$('b-rot').addEventListener('click', rotate);
+$('b-del').addEventListener('click', remove);
+$('b-dup').addEventListener('click', duplicate);
+$('b-undo').addEventListener('click', undoLast);
+
+// 打字時先只改畫面，停手 0.6 秒或離開欄位才存一次
+let typing = null;
+function typed(fn) {
+  const c = cur(); if (!c || !canWrite) return;
+  if (!typing || typing.id !== c.id) { flushTyping(); typing = {id: c.id, before: {...c}, timer: 0}; }
+  fn(c);
+  renderPlan();
+  clearTimeout(typing.timer);
+  typing.timer = setTimeout(flushTyping, 600);
+}
+function flushTyping() {
+  const t = typing; typing = null;
+  if (!t) return;
+  clearTimeout(t.timer);
+  const now = items.get(t.id);
+  if (now) commit([{id: t.id, before: t.before, after: {...now}}]);
+}
+$('f-name').addEventListener('input', e => typed(c => { c.txt = e.target.value.slice(0, 60); }));
+for (const [id, k] of [['f-w', 'w'], ['f-h', 'h']]) {
+  $(id).addEventListener('input', e => {
+    const v = Math.round(+e.target.value);
+    if (v >= 10 && v <= 2400) typed(c => { c[k] = v; });
+  });
+}
+for (const id of ['f-name', 'f-w', 'f-h']) $(id).addEventListener('blur', flushTyping);
+
+addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || !canWrite) return;
+  const k = e.key, mod = e.ctrlKey || e.metaKey;
+  if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); undoLast(); return; }
+  if (!cur()) return;
+  if (mod && (k === 'd' || k === 'D')) { e.preventDefault(); duplicate(); }
+  else if (!mod && (k === 'r' || k === 'R')) rotate();
+  else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); remove(); }
+  else if (k === 'Escape') select(null);
+  else if (k.startsWith('Arrow')) {
+    e.preventDefault();
+    const s = e.shiftKey ? 60 : 10;
+    edit(a => {
+      if (k === 'ArrowLeft') a.x -= s; if (k === 'ArrowRight') a.x += s;
+      if (k === 'ArrowUp') a.y -= s; if (k === 'ArrowDown') a.y += s;
+    });
+  }
+});
+
+// ---- 分組文字：停手 0.8 秒存一次，一次只送一筆 ----
+const gText = $('g-text'), gState = $('g-state');
+let gDirty = false, gBusy = false, gTimer = 0;
+gText.addEventListener('input', () => {
+  if (!canWrite) return;
+  gDirty = true; gState.textContent = '儲存中…';
+  clearTimeout(gTimer); gTimer = setTimeout(saveNotes, 800);
+});
+async function saveNotes() {
+  if (local) { gDirty = false; saveLocal(); gState.textContent = '已儲存在這個瀏覽器'; return; }
+  if (!notesRef || !canWrite || gBusy || !gDirty) return;
+  gBusy = true; gDirty = false;
+  const text = gText.value.slice(0, 5000);
+  try { await notesRef.set({text}); gState.textContent = gDirty ? '儲存中…' : '已儲存'; }
+  catch (e) {
+    const code = e && e.code;
+    if (code === 'invalid_argument' || code === 'revoked' || code === 'not_granted') { lockReadOnly(); gState.textContent = '你目前是唯讀，這段文字沒有存到。'; }
+    else { gDirty = true; gState.textContent = '沒存到，再打一個字會重試。'; }
+  }
+  gBusy = false;
+  if (gDirty && canWrite) { clearTimeout(gTimer); gTimer = setTimeout(saveNotes, 800); }
+}
+
+// ---- 連上共用資料 ----
+function onItems(snapshot) {
+  const next = new Map();
+  for (const d of snapshot.docs) { const it = clean(d.id, d.data()); if (it) next.set(it.id, it); }
+  // 還沒送出去的本機變更、正在拖或正在打字的物件，以本機為準
+  const keep = new Set(queued);
+  if (drag) keep.add(drag.it.id);
+  if (typing) keep.add(typing.id);
+  for (const id of keep) { const mine = items.get(id); if (mine) next.set(id, mine); else next.delete(id); }
+  items = next;
+  if (sel && !items.has(sel)) sel = null;
+  if (!snapshot.metadata.fromCache) { loaded = true; clearTimeout(slow); }
+  else if (snapshot.docs.length) loaded = true;
+  renderPlan(); syncInsp(); showSaved();
+}
+function onNotes(d) {
+  if (gDirty || gBusy || d.metadata.hasPendingWrites) return;
+  const data = d.exists ? d.data() : null;
+  const text = data && typeof data.text === 'string' ? data.text.slice(0, 5000) : '';
+  if (gText.value !== text) gText.value = text;
+}
+function onDead() {
+  dead = true; canWrite = false; clearTimeout(slow);
+  gText.readOnly = true;
+  setSync('warn', '同步中斷，請重新整理頁面');
+  syncInsp();
+}
+
+let slow = 0;
+async function start() {
+  renderPlan(); syncInsp();
+  const claude = window.claude;
+  if (!claude && Array.isArray(window.PLAN_SEED)) { startLocal(window.PLAN_SEED); return; }
+  const db =claude && claude.use ? await claude.use('db') : null;
+  if (!db) {
+    loaded = true;
+    setSync('warn', '沒有連上共用資料');
+    gState.textContent = '登入 Claude 並取得這份頁面的權限後，才能看到和編輯。';
+    renderPlan(); syncInsp();
+    return;
+  }
+  const user = await claude.use('user');
+  const allowed = user ? await user.can('data.write') : null;
+  canWrite = allowed !== false;            // 平台沒說的時候先開放，寫入被拒再改成唯讀
+  col = db.collection('items');
+  notesRef = db.doc('notes/groups');
+  gText.readOnly = !canWrite;
+  slow = setTimeout(() => { if (!loaded) setSync('warn', '還連不上共用資料，會自動重試'); else setSync('warn', '畫面可能不是最新的'); }, 10000);
+  col.onSnapshot(onItems, onDead);
+  notesRef.onSnapshot(onNotes, () => {});
+  renderPlan(); syncInsp();
+}
+start();
+})();
+</script>
+
+</body>
+</html>
