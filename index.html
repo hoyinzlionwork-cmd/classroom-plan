@@ -215,7 +215,7 @@ svg{display:block;width:100%;min-width:900px;height:auto;user-select:none;-webki
       onSnapshot: next => { noteSubs.push(next); start(); emit(); return () => {}; }
     })
   };
-  window.claude = {use: async name => (name === 'db' ? db : null)};
+  window.claude = {standalone: true, use: async name => (name === 'db' ? db : null)};
 })("c15d1e85-340f-4bc1-9ba9-35d73f4dfbd4","JjoDo27PUtmjQRyGRI7mBNBG0UDDJsgmqhqow/5dHvQ=",[{"id":"s001","t":"glass","x":0,"y":-7,"w":1100,"txt":"霧面玻璃牆"},{"id":"s002","t":"door","x":1120,"y":-7,"txt":"出口門"},{"id":"s003","t":"part","x":-7,"y":60,"h":850,"txt":"矮隔屏（外側走道通往辦公區）"},{"id":"s004","t":"door","x":1993,"y":330,"w":14,"h":110,"txt":"門","lp":-1},{"id":"s005","t":"window","x":1993,"y":480,"w":14,"h":720,"txt":"落地窗","lp":-1},{"id":"s006","t":"window","x":300,"y":1193,"w":1700,"txt":"落地窗","lp":-1},{"id":"s007","t":"podium","x":110,"y":50},{"id":"s008","t":"screen","x":260,"y":60,"txt":"投影幕 1"},{"id":"s009","t":"screen","x":890,"y":50,"txt":"投影幕 2"},{"id":"s010","t":"screen","x":1380,"y":60,"txt":"投影幕 3"},{"id":"s011","t":"tv","x":1680,"y":75,"txt":"電視（推車）"},{"id":"s012","t":"tv","x":1950,"y":160,"w":16,"h":145,"txt":"電視","lp":-1},{"id":"s013","t":"table","x":80,"y":180},{"id":"s014","t":"chair","x":88,"y":248},{"id":"s015","t":"chair","x":148,"y":248},{"id":"s016","t":"chair","x":208,"y":248},{"id":"s017","t":"table","x":260,"y":180},{"id":"s018","t":"chair","x":268,"y":248},{"id":"s019","t":"chair","x":328,"y":248},{"id":"s020","t":"chair","x":388,"y":248},{"id":"s021","t":"table","x":80,"y":340},{"id":"s022","t":"chair","x":88,"y":408},{"id":"s023","t":"chair","x":148,"y":408},{"id":"s024","t":"chair","x":208,"y":408},{"id":"s025","t":"table","x":260,"y":340},{"id":"s026","t":"chair","x":268,"y":408},{"id":"s027","t":"chair","x":328,"y":408},{"id":"s028","t":"chair","x":388,"y":408},{"id":"s029","t":"table","x":80,"y":500},{"id":"s030","t":"chair","x":88,"y":568},{"id":"s031","t":"chair","x":148,"y":568},{"id":"s032","t":"chair","x":208,"y":568},{"id":"s033","t":"table","x":260,"y":500},{"id":"s034","t":"chair","x":268,"y":568},{"id":"s035","t":"chair","x":328,"y":568},{"id":"s036","t":"chair","x":388,"y":568},{"id":"s037","t":"table","x":80,"y":660},{"id":"s038","t":"chair","x":88,"y":728},{"id":"s039","t":"chair","x":148,"y":728},{"id":"s040","t":"chair","x":208,"y":728},{"id":"s041","t":"table","x":260,"y":660},{"id":"s042","t":"chair","x":268,"y":728},{"id":"s043","t":"chair","x":328,"y":728},{"id":"s044","t":"chair","x":388,"y":728},{"id":"s045","t":"table","x":80,"y":820},{"id":"s046","t":"chair","x":88,"y":888},{"id":"s047","t":"chair","x":148,"y":888},{"id":"s048","t":"chair","x":208,"y":888},{"id":"s049","t":"table","x":260,"y":820},{"id":"s050","t":"chair","x":268,"y":888},{"id":"s051","t":"chair","x":328,"y":888},{"id":"s052","t":"chair","x":388,"y":888},{"id":"s053","t":"table","x":740,"y":180},{"id":"s054","t":"chair","x":748,"y":248},{"id":"s055","t":"chair","x":808,"y":248},{"id":"s056","t":"chair","x":868,"y":248},{"id":"s057","t":"table","x":920,"y":180},{"id":"s058","t":"chair","x":928,"y":248},{"id":"s059","t":"chair","x":988,"y":248},{"id":"s060","t":"chair","x":1048,"y":248},{"id":"s061","t":"table","x":1100,"y":180},{"id":"s062","t":"chair","x":1108,"y":248},{"id":"s063","t":"chair","x":1168,"y":248},{"id":"s064","t":"chair","x":1228,"y":248},{"id":"s065","t":"table","x":740,"y":340},{"id":"s066","t":"chair","x":748,"y":408},{"id":"s067","t":"chair","x":808,"y":408},{"id":"s068","t":"chair","x":868,"y":408},{"id":"s069","t":"table","x":920,"y":340},{"id":"s070","t":"chair","x":928,"y":408},{"id":"s071","t":"chair","x":988,"y":408},{"id":"s072","t":"chair","x":1048,"y":408},{"id":"s073","t":"table","x":1100,"y":340},{"id":"s074","t":"chair","x":1108,"y":408},{"id":"s075","t":"chair","x":1168,"y":408},{"id":"s076","t":"chair","x":1228,"y":408},{"id":"s077","t":"table","x":740,"y":500},{"id":"s078","t":"chair","x":748,"y":568},{"id":"s079","t":"chair","x":808,"y":568},{"id":"s080","t":"chair","x":868,"y":568},{"id":"s081","t":"table","x":920,"y":500},{"id":"s082","t":"chair","x":928,"y":568},{"id":"s083","t":"chair","x":988,"y":568},{"id":"s084","t":"chair","x":1048,"y":568},{"id":"s085","t":"table","x":1100,"y":500},{"id":"s086","t":"chair","x":1108,"y":568},{"id":"s087","t":"chair","x":1168,"y":568},{"id":"s088","t":"chair","x":1228,"y":568},{"id":"s089","t":"table","x":740,"y":660},{"id":"s090","t":"chair","x":748,"y":728},{"id":"s091","t":"chair","x":808,"y":728},{"id":"s092","t":"chair","x":868,"y":728},{"id":"s093","t":"table","x":920,"y":660},{"id":"s094","t":"chair","x":928,"y":728},{"id":"s095","t":"chair","x":988,"y":728},{"id":"s096","t":"chair","x":1048,"y":728},{"id":"s097","t":"table","x":1100,"y":660},{"id":"s098","t":"chair","x":1108,"y":728},{"id":"s099","t":"chair","x":1168,"y":728},{"id":"s100","t":"chair","x":1228,"y":728},{"id":"s101","t":"table","x":1580,"y":180},{"id":"s102","t":"chair","x":1588,"y":248},{"id":"s103","t":"chair","x":1648,"y":248},{"id":"s104","t":"chair","x":1708,"y":248},{"id":"s105","t":"table","x":1760,"y":180},{"id":"s106","t":"chair","x":1768,"y":248},{"id":"s107","t":"chair","x":1828,"y":248},{"id":"s108","t":"chair","x":1888,"y":248},{"id":"s109","t":"table","x":1580,"y":340},{"id":"s110","t":"chair","x":1588,"y":408},{"id":"s111","t":"chair","x":1648,"y":408},{"id":"s112","t":"chair","x":1708,"y":408},{"id":"s113","t":"table","x":1760,"y":340},{"id":"s114","t":"chair","x":1768,"y":408},{"id":"s115","t":"chair","x":1828,"y":408},{"id":"s116","t":"chair","x":1888,"y":408},{"id":"s117","t":"table","x":1580,"y":500},{"id":"s118","t":"chair","x":1588,"y":568},{"id":"s119","t":"chair","x":1648,"y":568},{"id":"s120","t":"chair","x":1708,"y":568},{"id":"s121","t":"table","x":1760,"y":500},{"id":"s122","t":"chair","x":1768,"y":568},{"id":"s123","t":"chair","x":1828,"y":568},{"id":"s124","t":"chair","x":1888,"y":568},{"id":"s125","t":"table","x":1580,"y":660},{"id":"s126","t":"chair","x":1588,"y":728},{"id":"s127","t":"chair","x":1648,"y":728},{"id":"s128","t":"chair","x":1708,"y":728},{"id":"s129","t":"table","x":1760,"y":660},{"id":"s130","t":"chair","x":1768,"y":728},{"id":"s131","t":"chair","x":1828,"y":728},{"id":"s132","t":"chair","x":1888,"y":728},{"id":"s133","t":"pillar","x":940,"y":990,"txt":"柱②"},{"id":"s134","t":"table","x":1080,"y":975},{"id":"s135","t":"chair","x":1088,"y":1043},{"id":"s136","t":"chair","x":1148,"y":1043},{"id":"s137","t":"chair","x":1208,"y":1043},{"id":"s138","t":"block","x":1300,"y":960,"txt":"隔間收納牆"},{"id":"s139","t":"stack","x":1820,"y":1090},{"id":"s140","t":"label","x":420,"y":1040,"w":300,"txt":"後方空地"},{"id":"s141","t":"hang","x":440,"y":760},{"id":"s142","t":"hang","x":1400,"y":810,"txt":"吊掛電視＋攝影機","lp":-1}]);</script>
 
 <div class="app">
@@ -241,6 +241,9 @@ svg{display:block;width:100%;min-width:900px;height:auto;user-select:none;-webki
     <button id="b-del" disabled>刪除</button>
     <span class="sep"></span>
     <button id="b-undo" disabled>復原</button>
+    <span class="sep" id="x-sep" hidden></span>
+    <button id="b-jpg" hidden>匯出 JPG</button>
+    <button id="b-pdf" hidden>匯出 PDF</button>
   </div>
 
   <div class="insp" id="insp">
@@ -608,6 +611,130 @@ async function saveNotes() {
   }
   gBusy = false;
   if (gDirty && canWrite) { clearTimeout(gTimer); gTimer = setTimeout(saveNotes, 800); }
+}
+
+// ---- 匯出 JPG / PDF ----
+// 只在自己架的網頁或存成檔案時提供；在 Claude 的檢視器裡下載會被擋，所以不顯示按鈕。
+// 匯出一律用淺色，第 1 頁是平面圖，分組文字有內容時接在後面。每頁是 A4 橫向的比例。
+const EXPORT_OK = !window.claude || window.claude.standalone === true;
+const PAGE_W = 2400, PAGE_H = 1697;
+const OUT_FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+const STYLE_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'stroke-linejoin',
+                     'paint-order', 'font-family', 'font-size', 'font-weight', 'opacity', 'display', 'text-anchor', 'dominant-baseline'];
+// 平面圖的外觀來自頁面的樣式表，單獨存成圖片時帶不走，所以把每個元素算出來的樣式直接寫上去
+function planSvgText() {
+  const root = document.documentElement, had = root.getAttribute('data-theme');
+  root.setAttribute('data-theme', 'light');
+  const clone = svg.cloneNode(true);
+  const a = svg.querySelectorAll('*'), b = clone.querySelectorAll('*');
+  for (let i = 0; i < a.length; i++) {
+    const cs = getComputedStyle(a[i]), keepFill = (a[i].getAttribute('fill') || '').startsWith('url(');
+    let s = '';
+    for (const p of STYLE_PROPS) { if (p === 'fill' && keepFill) continue; s += p + ':' + cs.getPropertyValue(p) + ';'; }
+    b[i].setAttribute('style', s);
+  }
+  if (had === null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', had);
+  clone.querySelectorAll('.halo').forEach(n => n.remove());
+  clone.setAttribute('xmlns', NS); clone.setAttribute('width', 2120); clone.setAttribute('height', 1350);
+  clone.removeAttribute('class');
+  return new XMLSerializer().serializeToString(clone);
+}
+const loadImage = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('image')); im.src = src; });
+const today = sep => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + sep + p(d.getMonth() + 1) + sep + p(d.getDate()); };
+function newPage(sub) {
+  const c = document.createElement('canvas'); c.width = PAGE_W; c.height = PAGE_H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, PAGE_W, PAGE_H);
+  x.textBaseline = 'middle';
+  x.fillStyle = '#1c2b2e'; x.font = '700 46px ' + OUT_FONT; x.textAlign = 'left'; x.fillText('教室平面圖' + sub, 60, 70);
+  x.fillStyle = '#5a6a6d'; x.font = '400 28px ' + OUT_FONT; x.textAlign = 'right';
+  x.fillText('座位 ' + $('seats').textContent + ' 席・桌子 ' + $('tables').textContent + ' 張・' + today('-'), PAGE_W - 60, 70);
+  return c;
+}
+async function exportPages() {
+  const pages = [newPage('')];
+  const im = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(planSvgText()));
+  const w = PAGE_W - 120;
+  pages[0].getContext('2d').drawImage(im, 60, 130, w, w * 1350 / 2120);
+  const text = $('g-text').value.trim();
+  if (text) {
+    const size = 34, lineH = 54, top = 150, perPage = Math.floor((PAGE_H - top - 60) / lineH);
+    const m = document.createElement('canvas').getContext('2d'); m.font = '400 ' + size + 'px ' + OUT_FONT;
+    const lines = [];
+    for (const raw of text.split('\n')) {
+      let cur = '';
+      for (const ch of raw) { if (m.measureText(cur + ch).width > PAGE_W - 120) { lines.push(cur); cur = ch; } else cur += ch; }
+      lines.push(cur);
+    }
+    for (let i = 0; i < lines.length; i += perPage) {
+      const c = newPage('・分組'), x = c.getContext('2d');
+      x.fillStyle = '#1c2b2e'; x.font = '400 ' + size + 'px ' + OUT_FONT; x.textAlign = 'left'; x.textBaseline = 'top';
+      lines.slice(i, i + perPage).forEach((ln, k) => x.fillText(ln, 60, top + k * lineH));
+      pages.push(c);
+    }
+  }
+  return pages;
+}
+const jpegOf = (c, q) => new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('jpeg'))), 'image/jpeg', q));
+// 不靠外部函式庫：PDF 的每一頁就是一張放滿版面的 JPEG
+function pdfFromJpegs(imgs) {
+  const PW = 841.89, PH = 595.28, enc = new TextEncoder(), chunks = [], offs = [];
+  let len = 0;
+  const put = d => { const u = typeof d === 'string' ? enc.encode(d) : d; chunks.push(u); len += u.length; };
+  const begin = n => { offs[n] = len; put(n + ' 0 obj\n'); };
+  put('%PDF-1.4\n');
+  begin(1); put('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  begin(2); put('<< /Type /Pages /Count ' + imgs.length + ' /Kids [' + imgs.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] >>\nendobj\n');
+  imgs.forEach((im, i) => {
+    const pg = 3 + i * 3, ct = pg + 1, xo = pg + 2;
+    const s = Math.min(PW / im.w, PH / im.h), w = im.w * s, h = im.h * s;
+    const content = 'q ' + w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + ((PW - w) / 2).toFixed(2) + ' ' + ((PH - h) / 2).toFixed(2) + ' cm /Im0 Do Q\n';
+    begin(pg); put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + xo + ' 0 R >> >> /Contents ' + ct + ' 0 R >>\nendobj\n');
+    begin(ct); put('<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream\nendobj\n');
+    begin(xo); put('<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n');
+    put(im.bytes); put('\nendstream\nendobj\n');
+  });
+  const total = 2 + imgs.length * 3, xref = len;
+  let x = 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
+  for (let k = 1; k <= total; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+  put(x + 'trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(chunks, {type: 'application/pdf'});
+}
+function download(blob, ext) {
+  const a = document.createElement('a'), url = URL.createObjectURL(blob);
+  a.href = url; a.download = '教室平面圖-' + today('') + '.' + ext;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+async function exportJpg() {
+  const pages = (await exportPages()).slice(0, 9);          // 一張圖最多接 9 頁，再長瀏覽器畫不出來
+  let c = pages[0];
+  if (pages.length > 1) {
+    c = document.createElement('canvas'); c.width = PAGE_W; c.height = PAGE_H * pages.length;
+    const x = c.getContext('2d');
+    pages.forEach((p, i) => x.drawImage(p, 0, i * PAGE_H));
+  }
+  download(await jpegOf(c, 0.92), 'jpg');
+}
+async function exportPdf() {
+  const imgs = [];
+  for (const p of await exportPages()) imgs.push({w: p.width, h: p.height, bytes: new Uint8Array(await (await jpegOf(p, 0.9)).arrayBuffer())});
+  download(pdfFromJpegs(imgs), 'pdf');
+}
+if (EXPORT_OK) {
+  for (const [id, fn, label] of [['b-jpg', exportJpg, '匯出 JPG'], ['b-pdf', exportPdf, '匯出 PDF']]) {
+    const b = $(id);
+    b.hidden = false;
+    b.addEventListener('click', async () => {
+      b.disabled = true; b.textContent = '產生中…';
+      let ok = true;
+      try { await fn(); } catch (e) { ok = false; }
+      b.textContent = ok ? label : '匯出失敗，請再試一次';
+      b.disabled = false;
+      if (!ok) setTimeout(() => { b.textContent = label; }, 3000);
+    });
+  }
+  $('x-sep').hidden = false;
 }
 
 // ---- 連上共用資料 ----
