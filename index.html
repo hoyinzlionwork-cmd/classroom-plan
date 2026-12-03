@@ -41,8 +41,19 @@ h2{font-size:15px;font-weight:700;margin:0}
 button{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);
   border-radius:6px;padding:6px 10px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
+.templates{background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.templates label{display:flex;align-items:center;gap:6px;font-size:14px}
+.templates input,.templates select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%;box-sizing:border-box}
+.templates input{width:150px}.templates select{width:190px}
+.templates button{font-size:14px}.templates .primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.templates .primary:hover:not(:disabled){color:var(--surface);filter:brightness(1.1)}
+.template-help{flex-basis:100%;margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+#template-state{font-size:13px;color:var(--accent);overflow-wrap:anywhere}
+button[aria-pressed="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.marquee{fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-width:3;stroke-dasharray:12 6;pointer-events:none}
+#plan{touch-action:none}#plan.box-mode{cursor:crosshair}#plan.box-mode .it{cursor:crosshair}
 .insp{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--muted);min-height:34px}
 .insp label{display:flex;align-items:center;gap:6px}
 .insp input{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
@@ -225,7 +236,19 @@ svg{display:block;width:100%;min-width:900px;height:auto;user-select:none;-webki
     <span class="sync" id="sync" data-s="">連線中…</span>
   </div>
 
+  <section class="templates" aria-label="配置模板">
+    <label>模板 <select id="template-list" disabled><option value="">＋新增模板</option></select></label>
+    <label>名稱 <input id="template-name" value="模板1" maxlength="60" autocomplete="off" disabled></label>
+    <button id="template-save" class="primary" disabled>SAVE 儲存模板</button>
+    <button id="template-copy" disabled>COPY 複製模板</button>
+    <button id="template-apply" disabled>套用模板</button>
+    <span id="template-state" role="status" aria-live="polite"></span>
+    <p class="template-help">SAVE 保存目前的平面圖與分組文字；COPY 複製已儲存的模板。選「＋新增模板」可另存一份。選取模板不會改動配置，按「套用模板」才會更新所有人的共用平面圖。</p>
+  </section>
+
   <div class="bar" role="toolbar" aria-label="新增與編輯">
+    <button id="b-box" aria-pressed="false" disabled>框選多個</button>
+    <span class="sep"></span>
     <button data-add="group" disabled>＋分組框</button>
     <button data-add="row" disabled>＋一排桌椅</button>
     <button data-add="table" disabled>＋桌子</button>
@@ -264,6 +287,7 @@ svg{display:block;width:100%;min-width:900px;height:auto;user-select:none;-webki
         <rect class="room" x="0" y="0" width="2000" height="1200"/>
         <rect x="0" y="0" width="2000" height="1200" fill="url(#tile)" pointer-events="none"/>
         <g id="items"></g>
+        <rect id="marquee" class="marquee" hidden/>
         <text class="empty" id="empty" x="1000" y="600" text-anchor="middle" pointer-events="none">正在讀取共用的配置…</text>
         <g class="scale" pointer-events="none">
           <line x1="0" y1="1250" x2="500" y2="1250"/>
@@ -284,7 +308,7 @@ svg{display:block;width:100%;min-width:900px;height:auto;user-select:none;-webki
   </div>
 
   <p class="note">
-    操作：拖拉移動（自動對齊 10 cm）・方向鍵微調，按住 Shift 一次移一格・R 旋轉・Ctrl+D 複製・Delete 刪除・Ctrl+Z 復原自己的上一步。<br>
+    操作：從空白處拖拉可框選，或先按「框選多個」再拉框；完整框住的物件會一起選取。Shift＋點選可增減選取，拖動任一選取物件即可一起移動（位移對齊 10 cm）。方向鍵微調，按住 Shift 一次移一格・R 各自旋轉・Ctrl+D 複製・Delete 刪除・Esc 取消選取・Ctrl+Z 復原自己的上一步。<br>
     <span id="note-sync">所有人的變更會在幾秒內同步；兩個人同時動同一個物件時，以後存的為準。</span>資料放在免費的公開儲存服務上，不保證永久保存，重要的版本請自己截圖留存。虛線是天花板上的吊掛電視。牆面和門窗位置是依現場照片估的，沒有實際丈量。
   </p>
 </div>
@@ -308,7 +332,9 @@ const RANK = {group:8, glass:1, window:1, part:1, wall:1, door:1, block:2, pilla
               table:4, chair:5, proj:6, hang:6, label:7};
 const MAX_ITEMS = 600;
 
-let items = new Map(), sel = null, undo = [], nudge = 0;
+let items = new Map(), sel = new Set(), undo = [], nudge = 0;
+let templates = new Map(), templateId = '', templateBusy = false;
+const pendingTemplates = new Map();
 let col = null, notesRef = null;         // 共用資料的參照；null 表示這次開啟沒有共用資料
 let canWrite = false, loaded = false, dead = false;
 let local = false;                       // 單機版：存成檔案自己開的時候，資料只放在這個瀏覽器
@@ -339,7 +365,8 @@ const el = (name, attrs = {}) => {
   for (const k in attrs) n.setAttribute(k, attrs[k]);
   return n;
 };
-const cur = () => items.get(sel);
+const selectedItems = () => [...sel].map(id => items.get(id)).filter(Boolean);
+const cur = () => sel.size === 1 ? items.get([...sel][0]) : null;
 const snap = v => Math.round(v / 10) * 10;
 const place = (g, it) => g.setAttribute('transform', `translate(${it.x} ${it.y}) rotate(${it.r} ${it.w / 2} ${it.h / 2})`);
 
@@ -362,7 +389,7 @@ function draw(it) {
     t.textContent = it.txt;
     g.append(t);
   }
-  if (it.id === sel) g.append(el('rect', {'class': 'halo', x: -9, y: -9, width: it.w + 18, height: it.h + 18, rx: 6}));
+  if (sel.has(it.id)) g.append(el('rect', {'class': 'halo', x: -9, y: -9, width: it.w + 18, height: it.h + 18, rx: 6}));
   return g;
 }
 
@@ -381,13 +408,15 @@ function renderPlan() {
 function syncInsp() {
   const c = cur(), on = !!c && canWrite;
   $('insp-hint').hidden = on;
-  $('insp-hint').textContent = canWrite ? '點一下物件就能拖拉；選取後可以在這裡改名稱和尺寸。'
+  $('insp-hint').textContent = canWrite ? sel.size > 1 ? `已選取 ${sel.size} 個物件；拖動其中一個可一起移動，也可一起複製、刪除或用方向鍵微調。` : '從空白處拖拉可框選多個物件；選取單一物件可改名稱和尺寸。'
     : col ? '你目前是唯讀，只能看，不能更動。' : '';
   for (const id of ['l-name', 'l-w', 'l-h']) $(id).hidden = !on;
-  for (const id of ['b-dup', 'b-rot', 'b-del']) $(id).disabled = !on;
+  for (const id of ['b-dup', 'b-rot', 'b-del']) $(id).disabled = !canWrite || !sel.size;
+  $('b-box').disabled = !canWrite || !loaded;
   $('b-undo').disabled = !canWrite || !undo.length;
   document.querySelectorAll('[data-add]').forEach(b => { b.disabled = !canWrite; });
   svg.classList.toggle('ro', !canWrite);
+  syncTemplates();
   if (on) {
     const a = document.activeElement;
     if (a !== $('f-name')) $('f-name').value = c.txt;
@@ -439,7 +468,7 @@ function showSaved() {
   if (dead || !col || !loaded) return;
   if (!canWrite) setSync('', '唯讀');
   else if (failed) setSync('warn', '有變更沒存到，請再試一次');
-  else if (queued.size) setSync('', '儲存中…');
+  else if (queued.size || templateBusy || gDirty || gBusy) setSync('', '儲存中…');
   else setSync('ok', '已同步');
 }
 function lockReadOnly() {
@@ -449,17 +478,18 @@ function lockReadOnly() {
 }
 
 // 每一步操作都記成「哪個物件、之前、之後」，復原就是倒過來做
-function commit(changes, record = true) {
+function commit(changes, record = true, notes = null) {
   failed = false;
   for (const c of changes) { if (c.after) items.set(c.id, c.after); else items.delete(c.id); }
-  if (record) { undo.push(changes); if (undo.length > 50) undo.shift(); }
-  if (sel && !items.has(sel)) sel = null;
+  if (record) { undo.push({changes, notes}); if (undo.length > 50) undo.shift(); }
+  sel = new Set([...sel].filter(id => items.has(id)));
   renderPlan(); syncInsp();
   push(changes);
+  if (notes) { gText.value = notes.after; gDirty = true; clearTimeout(gTimer); saveNotes(); }
   if (local) saveLocal();
 }
 function saveLocal() {
-  try { localStorage.setItem(LKEY, JSON.stringify({items: [...items.values()], text: $('g-text').value})); } catch (e) {}
+  try { localStorage.setItem(LKEY, JSON.stringify({items: [...items.values()], text: $('g-text').value, templates: [...templates.values()]})); } catch (e) {}
 }
 function startLocal(seed) {
   local = true; canWrite = true; loaded = true;
@@ -469,13 +499,14 @@ function startLocal(seed) {
   src.forEach((d, i) => { const it = clean(d && typeof d.id === 'string' ? d.id : 's' + i, d); if (it) items.set(it.id, it); });
   const box = $('g-text');
   if (saved && typeof saved.text === 'string') box.value = saved.text.slice(0, 5000);
+  if (saved && Array.isArray(saved.templates)) for (const d of saved.templates) { const t = cleanTemplate(d.id, d); if (t) templates.set(t.id, t); }
   box.readOnly = false;
   $('g-help').textContent = '把每一組的名單寫在這裡。也可以按「＋分組框」，在圖上把一組的桌子框起來；要移動分組框，抓它的外框或名稱。';
   $('note-sync').textContent = '這是單機版：變更只存在這個瀏覽器，不會同步給別人。';
   setSync('', '單機版：只存在這個瀏覽器');
   renderPlan(); syncInsp();
 }
-function select(id) { sel = id; renderPlan(); syncInsp(); }
+function select(ids) { flushTyping(); sel = new Set(Array.isArray(ids) ? ids : ids ? [ids] : []); renderPlan(); syncInsp(); }
 
 function add(t) {
   if (!canWrite || items.size >= MAX_ITEMS) return;
@@ -486,56 +517,101 @@ function add(t) {
     const n = [...items.values()].filter(i => i.t === 'group').length + 1;
     made = [make('group', x, y - 200, {txt: '第 ' + n + ' 組'})];
   } else made = [make(t, x, y)];
-  sel = made[0].id;
+  if (items.size + made.length > MAX_ITEMS) return;
+  sel = new Set(made.map(it => it.id));
   commit(made.map(it => ({id: it.id, before: null, after: it})));
 }
 function edit(fn) {
-  const c = cur(); if (!c || !canWrite) return;
-  const after = {...c}; fn(after);
-  commit([{id: c.id, before: c, after}]);
+  if (!sel.size || !canWrite) return;
+  commit(selectedItems().map(c => { const after = {...c}; fn(after); return {id: c.id, before: c, after}; }));
 }
 const rotate = () => edit(a => { a.r = (a.r + 90) % 360; });
-function remove() { const c = cur(); if (c && canWrite) commit([{id: c.id, before: c, after: null}]); }
+function remove() { if (sel.size && canWrite) commit(selectedItems().map(c => ({id: c.id, before: c, after: null}))); }
 function duplicate() {
-  const c = cur(); if (!c || !canWrite || items.size >= MAX_ITEMS) return;
-  const n = {...c, id: newId(), x: c.x + 30, y: c.y + 30};
-  sel = n.id;
-  commit([{id: n.id, before: null, after: n}]);
+  if (!sel.size || !canWrite || items.size + sel.size > MAX_ITEMS) return;
+  const copies = selectedItems().map(c => ({...c, id: newId(), x: c.x + 30, y: c.y + 30}));
+  sel = new Set(copies.map(it => it.id));
+  commit(copies.map(it => ({id: it.id, before: null, after: it})));
 }
 function undoLast() {
   if (!canWrite || !undo.length) return;
-  commit(undo.pop().map(c => ({id: c.id, before: c.after, after: c.before})), false);
+  flushTyping();
+  const step = undo.pop();
+  commit(step.changes.map(c => ({id: c.id, before: c.after, after: c.before})), false,
+    step.notes ? {before: step.notes.after, after: step.notes.before} : null);
 }
 
-// ---- 拖拉 ----
+// ---- 框選與整批拖拉：同一個位移套用到所有物件，保留桌椅原本的間距 ----
 const pt = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-let drag = null;
+let drag = null, box = null, boxMode = false;
+function setBoxMode(on) {
+  boxMode = on; $('b-box').setAttribute('aria-pressed', String(on)); svg.classList.toggle('box-mode', on);
+}
+function itemBounds(it) {
+  const a = it.r * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  const w = it.w * c + it.h * s, h = it.w * s + it.h * c;
+  return {x: it.x + it.w / 2 - w / 2, y: it.y + it.h / 2 - h / 2, w, h};
+}
+function updateBox(p) {
+  const r = {x: Math.min(box.start.x, p.x), y: Math.min(box.start.y, p.y), w: Math.abs(p.x - box.start.x), h: Math.abs(p.y - box.start.y)};
+  const mark = $('marquee'); mark.hidden = false;
+  for (const [k, v] of Object.entries({x: r.x, y: r.y, width: r.w, height: r.h})) mark.setAttribute(k, v);
+  const ids = new Set(box.base);
+  if (r.w > 3 && r.h > 3) for (const it of items.values()) {
+    const b = itemBounds(it);
+    if (b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h) ids.add(it.id);
+  }
+  sel = ids; renderPlan(); syncInsp();
+}
 svg.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || drag || box || !canWrite || !loaded) return;
+  flushTyping();
   const g = e.target.closest('[data-id]');
-  if (!g) { if (sel !== null) select(null); return; }
-  const it = items.get(g.dataset.id);
-  if (!it) return;
-  if (sel !== it.id) select(it.id);
-  if (!canWrite) return;
   const p = pt(e);
-  drag = {it, dx: p.x - it.x, dy: p.y - it.y, before: {...it}, moved: false};
+  if (!g || boxMode) {
+    box = {start: p, pointerId: e.pointerId, base: e.shiftKey ? new Set(sel) : new Set(), before: new Set(sel)};
+    updateBox(p);
+  } else {
+    const it = items.get(g.dataset.id); if (!it) return;
+    if (e.shiftKey) {
+      const ids = new Set(sel); if (ids.has(it.id)) ids.delete(it.id); else ids.add(it.id);
+      select([...ids]); e.preventDefault(); return;
+    }
+    if (!sel.has(it.id)) select(it.id);
+    drag = {start: p, pointerId: e.pointerId, before: selectedItems().map(it => ({...it})), moved: false};
+  }
   try { svg.setPointerCapture(e.pointerId); } catch (err) {}
   e.preventDefault();
 });
 svg.addEventListener('pointermove', e => {
-  if (!drag) return;
-  const p = pt(e), nx = snap(p.x - drag.dx), ny = snap(p.y - drag.dy), it = drag.it;
-  if (nx === it.x && ny === it.y) return;
-  drag.moved = true; it.x = nx; it.y = ny;
-  const g = layer.querySelector('[data-id="' + CSS.escape(it.id) + '"]');
-  if (g) place(g, it);
+  if (box && box.pointerId === e.pointerId) { updateBox(pt(e)); return; }
+  if (!drag || drag.pointerId !== e.pointerId) return;
+  const p = pt(e), dx = snap(p.x - drag.start.x), dy = snap(p.y - drag.start.y);
+  drag.moved = dx !== 0 || dy !== 0;
+  for (const before of drag.before) {
+    const it = items.get(before.id); if (!it) continue;
+    it.x = before.x + dx; it.y = before.y + dy;
+    const g = layer.querySelector('[data-id="' + CSS.escape(it.id) + '"]');
+    if (g) place(g, it);
+  }
 });
-function endDrag() {
-  const d = drag; drag = null;
-  if (d && d.moved && items.has(d.it.id)) commit([{id: d.it.id, before: d.before, after: {...d.it}}]);
+function endDrag(e, cancel = false) {
+  const active = drag || box;
+  if (!active || (e && e.pointerId !== active.pointerId)) return;
+  const d = drag, b = box; drag = null; box = null;
+  $('marquee').hidden = true; setBoxMode(false);
+  try { svg.releasePointerCapture(active.pointerId); } catch (err) {}
+  if (b && cancel) sel = b.before;
+  if (d) {
+    const changes = d.before.filter(it => items.has(it.id)).map(before => ({id: before.id, before, after: {...items.get(before.id)}}));
+    if (cancel) for (const c of changes) items.set(c.id, c.before);
+    else if (d.moved) { commit(changes); return; }
+  }
+  renderPlan(); syncInsp();
 }
-svg.addEventListener('pointerup', endDrag);
-svg.addEventListener('pointercancel', endDrag);
+svg.addEventListener('pointerup', e => endDrag(e));
+svg.addEventListener('pointercancel', e => endDrag(e, true));
+svg.addEventListener('lostpointercapture', e => endDrag(e, true));
 
 // ---- 工具列、名稱與尺寸 ----
 document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => add(b.dataset.add)));
@@ -543,6 +619,7 @@ $('b-rot').addEventListener('click', rotate);
 $('b-del').addEventListener('click', remove);
 $('b-dup').addEventListener('click', duplicate);
 $('b-undo').addEventListener('click', undoLast);
+$('b-box').addEventListener('click', () => setBoxMode(!boxMode));
 
 // 打字時先只改畫面，停手 0.6 秒或離開欄位才存一次
 let typing = null;
@@ -572,14 +649,15 @@ for (const id of ['f-name', 'f-w', 'f-h']) $(id).addEventListener('blur', flushT
 
 addEventListener('keydown', e => {
   const tag = e.target.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || !canWrite) return;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !canWrite) return;
   const k = e.key, mod = e.ctrlKey || e.metaKey;
+  if (k === 'Escape') { endDrag(null, true); setBoxMode(false); select(null); return; }
+  if (drag || box) return;
   if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); undoLast(); return; }
-  if (!cur()) return;
+  if (!sel.size) return;
   if (mod && (k === 'd' || k === 'D')) { e.preventDefault(); duplicate(); }
   else if (!mod && (k === 'r' || k === 'R')) rotate();
   else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); remove(); }
-  else if (k === 'Escape') select(null);
   else if (k.startsWith('Arrow')) {
     e.preventDefault();
     const s = e.shiftKey ? 60 : 10;
@@ -596,6 +674,7 @@ let gDirty = false, gBusy = false, gTimer = 0;
 gText.addEventListener('input', () => {
   if (!canWrite) return;
   gDirty = true; gState.textContent = '儲存中…';
+  showSaved();
   clearTimeout(gTimer); gTimer = setTimeout(saveNotes, 800);
 });
 async function saveNotes() {
@@ -610,8 +689,108 @@ async function saveNotes() {
     else { gDirty = true; gState.textContent = '沒存到，再打一個字會重試。'; }
   }
   gBusy = false;
+  showSaved();
   if (gDirty && canWrite) { clearTimeout(gTimer); gTimer = setTimeout(saveNotes, 800); }
 }
+
+// ---- 命名模板：存成獨立文件，沿用原本的加密與多人同步 ----
+// 舊版頁面會忽略不認得的 t:"template"，但仍保留這些文件，不會清掉模板。
+function cleanTemplate(id, d) {
+  if (!d || d.t !== 'template' || typeof d.name !== 'string' || !d.name.trim() || !Array.isArray(d.layout) || d.layout.length > MAX_ITEMS) return null;
+  const layout = [], ids = new Set();
+  for (const value of d.layout) {
+    if (!value || typeof value.id !== 'string' || ids.has(value.id)) return null;
+    const it = clean(value.id, value); if (!it) return null;
+    ids.add(it.id); layout.push(it);
+  }
+  return {id, t: 'template', name: d.name.trim().slice(0, 60), layout,
+    text: typeof d.text === 'string' ? d.text.slice(0, 5000) : '', updatedAt: num(d.updatedAt, 0, 0, Number.MAX_SAFE_INTEGER)};
+}
+function nextTemplateName(base = '模板') {
+  const names = new Set([...templates.values()].map(t => t.name));
+  let n = 1; while (names.has(base + n)) n++;
+  return base + n;
+}
+function syncTemplates() {
+  const list = $('template-list'), current = templates.get(templateId);
+  const options = [...templates.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant', {numeric: true}));
+  const signature = JSON.stringify(options.map(t => [t.id, t.name]));
+  if (list.dataset.options !== signature) {
+    list.replaceChildren(new Option('＋新增模板', ''), ...options.map(t => new Option(t.name, t.id)));
+    list.dataset.options = signature;
+  }
+  if (templateId && !current) templateId = '';
+  list.value = templateId;
+  const enabled = canWrite && loaded && !templateBusy;
+  list.disabled = !loaded || templateBusy;
+  $('template-name').disabled = !enabled;
+  $('template-save').disabled = !enabled;
+  $('template-copy').disabled = !enabled || !current;
+  $('template-apply').disabled = !enabled || !current;
+}
+async function storeTemplate(t) {
+  templateBusy = true; pendingTemplates.set(t.id, t); templates.set(t.id, t);
+  templateId = t.id; $('template-name').value = t.name;
+  $('template-state').textContent = `正在儲存「${t.name}」…`;
+  syncTemplates(); showSaved();
+  const slowSave = setTimeout(() => { $('template-state').textContent = '模板尚未同步，正在重試；請保持頁面開啟。'; }, 12000);
+  try {
+    if (local) saveLocal();
+    else { const {id, ...data} = t; await col.doc(id).set(data); }
+    $('template-state').textContent = local ? `已儲存「${t.name}」` : `「${t.name}」已儲存並同步`;
+  } catch (e) {
+    $('template-state').textContent = '模板未能同步，請再按 SAVE 重試。';
+  } finally {
+    clearTimeout(slowSave); pendingTemplates.delete(t.id); templateBusy = false;
+    syncTemplates(); showSaved();
+  }
+}
+function saveTemplate() {
+  if (!canWrite || !loaded || templateBusy) return;
+  flushTyping();
+  const name = $('template-name').value.trim().slice(0, 60);
+  if (!name) { $('template-state').textContent = '請先輸入模板名稱。'; $('template-name').focus(); return; }
+  if ([...templates.values()].some(t => t.id !== templateId && t.name === name)) {
+    $('template-state').textContent = '已有同名模板，請換一個名稱，或先在選單選取該模板。'; return;
+  }
+  const previous = templates.get(templateId);
+  if (previous && !confirm(`用目前的平面圖與分組文字覆寫「${previous.name}」？想保留舊版，請先選「＋新增模板」另存。`)) return;
+  storeTemplate({id: previous ? previous.id : 'template-' + newId(), t: 'template', name,
+    layout: [...items.values()].map(it => ({...it})), text: gText.value.slice(0, 5000), updatedAt: Date.now()});
+}
+function copyTemplate() {
+  const source = templates.get(templateId);
+  if (!canWrite || !loaded || templateBusy || !source) return;
+  const base = source.name.slice(0, 45) + ' 副本';
+  const name = [...templates.values()].some(t => t.name === base) ? nextTemplateName(base + ' ') : base;
+  storeTemplate({...source, id: 'template-' + newId(), name, layout: source.layout.map(it => ({...it})), updatedAt: Date.now()});
+}
+function applyTemplate() {
+  const t = templates.get(templateId);
+  if (!canWrite || !loaded || templateBusy || !t) return;
+  if (!confirm(`套用「${t.name}」會取代${local ? '目前' : '所有人的共用'}平面圖與分組文字。可按「復原」還原這一步。確定套用？`)) return;
+  flushTyping();
+  const next = new Map(t.layout.map(it => [it.id, {...it}]));
+  const changes = [...new Set([...items.keys(), ...next.keys()])]
+    .map(id => ({id, before: items.get(id) || null, after: next.get(id) || null}))
+    .filter(c => JSON.stringify(c.before) !== JSON.stringify(c.after));
+  sel.clear();
+  commit(changes, true, {before: gText.value, after: t.text});
+  $('template-state').textContent = `已套用「${t.name}」；修改配置後，再按 SAVE 才會更新模板。`;
+}
+$('template-list').addEventListener('change', e => {
+  templateId = e.target.value;
+  const t = templates.get(templateId);
+  $('template-name').value = t ? t.name : nextTemplateName();
+  $('template-state').textContent = t ? `已選「${t.name}」，尚未套用。` : '調整好配置後，按 SAVE 另存為新模板。';
+  syncTemplates();
+});
+$('template-save').addEventListener('click', saveTemplate);
+$('template-copy').addEventListener('click', copyTemplate);
+$('template-apply').addEventListener('click', applyTemplate);
+addEventListener('beforeunload', e => {
+  if (queued.size || templateBusy || gDirty || gBusy || typing || (drag && drag.moved)) { e.preventDefault(); e.returnValue = ''; }
+});
 
 // ---- 匯出 JPG / PDF ----
 // 只在自己架的網頁或存成檔案時提供；在 Claude 的檢視器裡下載會被擋，所以不顯示按鈕。
@@ -634,7 +813,7 @@ function planSvgText() {
     b[i].setAttribute('style', s);
   }
   if (had === null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', had);
-  clone.querySelectorAll('.halo').forEach(n => n.remove());
+  clone.querySelectorAll('.halo,.marquee').forEach(n => n.remove());
   clone.setAttribute('xmlns', NS); clone.setAttribute('width', 2120); clone.setAttribute('height', 1350);
   clone.removeAttribute('class');
   return new XMLSerializer().serializeToString(clone);
@@ -739,17 +918,25 @@ if (EXPORT_OK) {
 
 // ---- 連上共用資料 ----
 function onItems(snapshot) {
-  const next = new Map();
-  for (const d of snapshot.docs) { const it = clean(d.id, d.data()); if (it) next.set(it.id, it); }
+  const firstLoad = !loaded;
+  const next = new Map(), nextTemplates = new Map();
+  for (const d of snapshot.docs) {
+    const data = d.data();
+    if (data && data.t === 'template') { const t = cleanTemplate(d.id, data); if (t) nextTemplates.set(t.id, t); }
+    else { const it = clean(d.id, data); if (it) next.set(it.id, it); }
+  }
+  for (const [id, t] of pendingTemplates) nextTemplates.set(id, t);
+  templates = nextTemplates;
   // 還沒送出去的本機變更、正在拖或正在打字的物件，以本機為準
   const keep = new Set(queued);
-  if (drag) keep.add(drag.it.id);
+  if (drag) for (const it of drag.before) keep.add(it.id);
   if (typing) keep.add(typing.id);
   for (const id of keep) { const mine = items.get(id); if (mine) next.set(id, mine); else next.delete(id); }
   items = next;
-  if (sel && !items.has(sel)) sel = null;
+  sel = new Set([...sel].filter(id => items.has(id)));
   if (!snapshot.metadata.fromCache) { loaded = true; clearTimeout(slow); }
   else if (snapshot.docs.length) loaded = true;
+  if (firstLoad && loaded && !templateId) $('template-name').value = nextTemplateName();
   renderPlan(); syncInsp(); showSaved();
 }
 function onNotes(d) {
